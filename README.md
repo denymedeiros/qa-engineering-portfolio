@@ -3,9 +3,17 @@
 [![Booking checks](https://github.com/denymedeiros/qa-engineering-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/denymedeiros/qa-engineering-portfolio/actions/workflows/tests.yml)
 [LinkedIn](https://www.linkedin.com/in/denise-bosanko/) · [GitHub](https://github.com/denymedeiros)
 
-I test the moments when a user and a server disagree about what just happened. This portfolio pairs small, runnable applications with the tests I use to investigate those moments.
+I test the moments when a user and a server disagree about what just happened. This portfolio documents my quality engineering work and includes independent, runnable examples with synthetic data.
 
-## 🎟️ Last Seat · Playwright + TypeScript
+## Doora · Quality Engineering Case Study
+
+I develop and test a marketplace spanning iOS customer and provider apps, a web admin interface and backend services. My work includes Playwright E2E, API and emulator tests, mobile regression and payment recovery.
+
+[Explore the Doora case study and runnable API lab](doora-case-study/README.md)
+
+The case study summarizes work on private project repositories. The public lab is an independent simulation and contains no production code or credentials.
+
+## 🎟️ Last Seat · Independent demonstration — · Playwright + TypeScript
 
 **The cinema issues a ticket, but the confirmation never reaches the browser. Should the customer try again?**
 
