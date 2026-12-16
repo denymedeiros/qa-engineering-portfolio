@@ -1,0 +1,11 @@
+{
+  "name": "qa-engineering-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": { "playwright": "^1.56.1" }
+}
