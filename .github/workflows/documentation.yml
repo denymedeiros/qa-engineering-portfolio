@@ -1,0 +1,44 @@
+name: Portfolio documentation checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate local Markdown links
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          import re
+          import sys
+
+          root = Path.cwd().resolve()
+          files = sorted(root.rglob("*.md"))
+          errors = []
+          for file in files:
+              if ".git" in file.relative_to(root).parts:
+                  continue
+              text = file.read_text(encoding="utf-8")
+              # Ignore fenced code examples when checking Markdown links.
+              text = re.sub(r"(?ms)^(~~~|\x60\x60\x60)[^\n]*\n.*?^\1\s*$", "", text)
+              for target in re.findall(r"\[[^\]\n]+\]\(([^\s)]+)\)", text):
+                  url = urlsplit(target)
+                  if url.scheme or url.netloc or not url.path:
+                      continue
+                  path = (file.parent / unquote(url.path)).resolve()
+                  if not path.is_relative_to(root) or not path.exists():
+                      errors.append(f"{file.relative_to(root)}: {target}")
+          if errors:
+              print("Broken local links:\n" + "\n".join(errors))
+              sys.exit(1)
+          print(f"Local links validated across {len(files)} Markdown files.")
+          PY
