@@ -1,44 +1,98 @@
-# Doora | Quality Engineering Case Study
+# Doora · Quality Engineering Case Study
 
-**Role:** Independent Quality Engineer & iOS Developer  
-**Scope:** Mobile customer and provider journeys, web administration and backend services  
-**Tools used on the project:** SwiftUI, XCTest, Playwright, TypeScript, Firebase, Firestore Emulator, BDD, Stripe
+[Portfolio home](../README.md) · [Web repository](https://github.com/doora-app/doora-web) · [Backend repository](https://github.com/doora-app/doora-backend) · [Mobile repository](https://github.com/doora-app/doora-mobile)
 
-Doora is a cleaning-services marketplace in development. I work across the customer and provider apps, the administration interface and backend workflows. This case study describes my approach to testing the product. The accompanying lab is an independently written simulation using synthetic data.
+**Access:** Doora repositories and their pull requests are private. The links below require authorized GitHub access. This public case study contains no production source, credentials or customer records.
 
-## Web automation
+## Product and role
 
-I established a Playwright E2E workflow with test configuration, fixtures, a page-object foundation and a landing-page smoke test. Subsequent work added pricing and administration scenarios and authenticated setup in CI.
+Doora is a cleaning-services marketplace with customer and provider iOS applications, a web admin console and Firebase backend services. My work spans quality engineering, automation and iOS development, including regression design, integration checks and CI troubleshooting.
 
-- Check pricing inputs and displayed results across the admin workflow.
-- Prepare authenticated browser state at runtime and keep credentials out of source control.
-- Validate environment configuration before running tests so missing credentials produce actionable failures.
+## Test coverage by risk
 
-## API and backend quality
+| Area | Coverage documented in project | Tooling |
+| --- | --- | --- |
+| Web smoke | Landing page title, main heading and waitlist link | Playwright |
+| Admin pricing | Authenticated opening, refresh, tab navigation, authoritative preview, validation and retry, independent loading states, duplicate requests, smaller viewport | Playwright |
+| Web logic | Pricing preview and view models, service metadata, feature flag inspection | Vitest |
+| Booking recovery | Ownership, rescheduling, slot locks, expiry and cleanup | Node.js tests, Firestore Emulator |
+| Payment lifecycle | Authorization, deferred capture, retry and recovery rules | Backend tests, Stripe test mode |
+| Mobile | Booking payment presentation and recovery UI, arrival and permissions | XCTest, iOS Simulator |
+| BDD | Critical and booking scenarios for backend behavior | Cucumber, Firebase emulators |
 
-I test booking lifecycle transitions, access control, scheduling and payment recovery using focused tests and the Firestore Emulator. Scenarios cover an interrupted authentication flow, expired authorizations, repeated requests and cleanup of reserved capacity. Stripe test-mode behavior is part of the integration scope.
+This is scenario coverage. No repository-wide line or branch coverage percentage was verified for this case study. Test counts below are execution snapshots and can overlap.
 
-## Mobile quality
+## Selected recorded results
 
-I validate customer and provider flows with focused simulator tests. Booking recovery and arrival checks cover unavailable feature flags, location permissions, timeouts and user-facing error states.
+| Run | Recorded result | Evidence |
+| --- | --- | --- |
+| Web E2E foundation | 7 Vitest files, 32 tests passed in the recorded validation | [Web PR 42](https://github.com/doora-app/doora-web/pull/42) |
+| Admin and pricing | 6 focused Vitest files, 23 tests passed | [Web PR 51](https://github.com/doora-app/doora-web/pull/51) |
+| Auth setup | CI setup adjusted to start the local server and generate runtime storage state | [Web PR 52](https://github.com/doora-app/doora-web/pull/52) |
+| Booking lifecycle | 40 focused expiration and lifecycle tests passed; emulator suite 2 passed, 1 route-dependent skipped | [Backend PR 126](https://github.com/doora-app/doora-backend/pull/126) |
+| Arrival | 72 workflow/regression tests and 15 transaction/rules tests recorded | [Backend PR 124](https://github.com/doora-app/doora-backend/pull/124) |
+| Booking recovery | 32 focused customer simulator tests passed; provider build and launch passed | [Mobile PR 227](https://github.com/doora-app/doora-mobile/pull/227) |
 
-## Selected evidence
+These results come from PR validation notes. The public documentation review did not rerun the private suites. Skipped tests are not counted as passed. No total unique-test count is inferred.
 
-- Web E2E setup and pricing scenarios were added to the project. The web work also addressed CI authentication setup.
-- A documented booking recovery run passed 32 focused customer iOS simulator tests. A provider build and launch also passed.
-- A documented backend run passed 40 focused expiration and booking lifecycle tests. The emulator suite included two passing scenarios and one route-dependent skipped scenario.
+## Run web tests
 
-These figures describe individual development runs. They are not a coverage percentage or a claim that every scenario passed in every environment. Source repositories are private, so the internal reports are not linked here.
+Use an authorized checkout of the web repository on its development branch. Install Node.js 24 or the version required by the project.
 
-## Try the independent lab
+~~~bash
+cd doora-web
+npm ci
+npx playwright install chromium
+npm run test:unit
+npm run test:integration
+~~~
 
-The lab models a generic booking that requires additional payment authentication. It uses an in-memory local API and synthetic identities. It contains no Doora source code, real payments, credentials or customer data.
+For browser E2E, use the documented local development configuration. The authenticated pricing suite requires a provisioned DEV test account and local secret configuration. Follow the private [execution guide](https://github.com/doora-app/doora-web/blob/develop/docs/e2e-playwright-vscode.md) for setup. Never commit credentials or browser storage state.
 
-From the portfolio root:
+~~~bash
+npm run e2e:setup:dev
+npm run test:e2e:pricing:dev
+npm run test:e2e:report
+~~~
 
-```sh
-npm install
-npm test -- doora-case-study
-```
+The configured browser target is http://127.0.0.1:3000. The pricing workflow is restricted to the development environment. The runner manages the local Next.js server. Browser reports include traces on retry and failure screenshots according to the Playwright configuration.
 
-The API tests exercise access isolation, replay, expiration and concurrent rescheduling. The existing GitHub Actions workflow also discovers these tests. The lab does not reproduce Firebase security rules or Stripe behavior and makes no external calls.
+## Run backend tests
+
+From an authorized checkout, use Node.js 22 for the Functions package. Configure the Firebase emulators as described in the backend repository before emulator-dependent tests.
+
+~~~bash
+cd doora-backend/functions
+npm ci
+npm run test:pricing
+npm run test:unit
+npm run test:bookings
+npm run test:emulator
+~~~
+
+For BDD, from the backend root with the required emulators running
+
+~~~bash
+npm run test:bdd:critical
+npm run test:bdd:booking
+npm run test:bdd
+~~~
+
+Use test-mode Stripe configuration only. Review repository scripts and environment requirements before running integration suites.
+
+## Mobile validation
+
+Open the authorized iOS project in Xcode, select the appropriate development scheme and simulator, and run the relevant XCTest targets with Product → Test. The booking recovery work includes presentation and visual test files. Simulator results depend on the selected scheme and build configuration.
+
+## Quality risks and next improvements
+
+- Record per-suite line and branch coverage with the relevant runner and publish only reviewed aggregate metrics.
+- Keep authentication state ephemeral and redact traces before sharing.
+- Extend recovery tests for expired sessions, concurrent retries and interrupted network responses.
+- Track skipped scenarios separately and record the environment and reason for each skip.
+
+## Further reading
+
+[Web execution guide](https://github.com/doora-app/doora-web/blob/develop/docs/e2e-playwright-vscode.md) · [Playwright configuration](https://github.com/doora-app/doora-web/blob/develop/playwright.config.ts) · [Pricing scenarios](https://github.com/doora-app/doora-web/blob/develop/tests/e2e/pricing.spec.ts)
+
+Private links are available to authorized reviewers. No production credentials, source code or private test artifacts are published here.
